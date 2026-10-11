@@ -30,4 +30,6 @@ public class ReviewRequestDTO {
 
     @NotNull(message = "Review date is required")
     private Date reviewDate;
+
+    private Boolean isAnonymous;
 }

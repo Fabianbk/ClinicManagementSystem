@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Star, MessageSquareHeart, ShieldAlert, Calendar, User, TrendingUp } from "lucide-react";
+import { maskPatientName } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
@@ -134,13 +135,24 @@ export default async function DoctorReviewsPage({
               >
                 <CardHeader className="pb-3 border-b border-clinic-line/70 flex flex-row items-center justify-between">
                   <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-sm text-clinic-primary-deep flex items-center gap-1.5">
                         <User className="w-3.5 h-3.5 text-clinic-ink-soft" />
-                        <span>{r.patientFullname}</span>
+                        <span>
+                          {r.isAnonymous
+                            ? maskPatientName(r.patientFullname, true)
+                            : r.patientFullname}
+                        </span>
                       </span>
+                      {r.isAnonymous && (
+                        <Badge variant="outline" className="text-[10px] bg-slate-100 text-slate-700 border-slate-300">
+                          🔒 ไม่เปิดเผยต่อสาธารณะ
+                        </Badge>
+                      )}
                       <span className="text-[11px] text-clinic-ink-soft font-mono">
-                        (HN: P-{String(r.patientId).padStart(5, "0")})
+                        {r.isAnonymous
+                          ? `(ชื่อจริง: ${r.patientFullname} · HN: P-${String(r.patientId).padStart(5, "0")})`
+                          : `(HN: P-${String(r.patientId).padStart(5, "0")})`}
                       </span>
                     </div>
                     <p className="text-[11px] text-clinic-ink-soft flex items-center gap-1">

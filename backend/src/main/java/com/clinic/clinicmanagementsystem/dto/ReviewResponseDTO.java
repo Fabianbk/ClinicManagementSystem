@@ -19,4 +19,5 @@ public class ReviewResponseDTO {
 
     private int patientId;
     private String patientFullname;
+    private Boolean isAnonymous;
 }

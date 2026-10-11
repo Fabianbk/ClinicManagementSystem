@@ -297,6 +297,11 @@ export function RecordTreatmentFormClient({
   const [bp, setBp] = useState("");
   const [height, setHeight] = useState<number | "">("");
   const [weight, setWeight] = useState<number | "">("");
+  const [latestVitalsSource, setLatestVitalsSource] = useState<{
+    date: string;
+    height?: number | null;
+    weight?: number | null;
+  } | null>(null);
   const [painScoreBefore, setPainScoreBefore] = useState<number | null>(null);
   const [painScoreAfter, setPainScoreAfter] = useState<number | null>(null);
 
@@ -523,6 +528,9 @@ export function RecordTreatmentFormClient({
     setDrinksAlcohol(false);
     setSmokes(false);
     setMenstruationHistory("");
+    setLatestVitalsSource(null);
+    setHeight("");
+    setWeight("");
 
     if (!selectedPatientId) return;
     let isMounted = true;
@@ -538,8 +546,45 @@ export function RecordTreatmentFormClient({
         // Auto mode toggle based on past records
         if (list.length > 0) {
           setFormMode("CONTINUED_VISIT");
+
+          // Find the most recent treatment record that has height or weight
+          const sorted = [...list].sort(
+            (a, b) => new Date(b.recordDate).getTime() - new Date(a.recordDate).getTime()
+          );
+          const latestWithVitals = sorted.find(
+            (t) => (t.height !== undefined && t.height !== null && t.height > 0) ||
+                   (t.weight !== undefined && t.weight !== null && t.weight > 0)
+          );
+
+          if (latestWithVitals) {
+            const dateStr = latestWithVitals.recordDate
+              ? new Date(latestWithVitals.recordDate).toLocaleDateString("th-TH", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })
+              : "";
+
+            setLatestVitalsSource({
+              date: dateStr,
+              height: latestWithVitals.height,
+              weight: latestWithVitals.weight,
+            });
+
+            if (latestWithVitals.height && latestWithVitals.height > 0) {
+              setHeight(latestWithVitals.height);
+              clearError("height");
+            }
+            if (latestWithVitals.weight && latestWithVitals.weight > 0) {
+              setWeight(latestWithVitals.weight);
+              clearError("weight");
+            }
+          } else {
+            setLatestVitalsSource(null);
+          }
         } else {
           setFormMode("FIRST_VISIT");
+          setLatestVitalsSource(null);
         }
       })
       .catch(() => { });
@@ -2124,6 +2169,18 @@ export function RecordTreatmentFormClient({
             {renderError("weight")}
           </div>
         </div>
+
+        {/* Latest Vitals Reference Badge */}
+        {latestVitalsSource && (
+          <div className="flex items-center gap-2 p-2.5 bg-blue-50/70 border border-blue-200/80 rounded-control text-xs text-blue-900">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold shrink-0">
+              ℹ
+            </span>
+            <span>
+              ดึงข้อมูลส่วนสูง-น้ำหนักจากการตรวจครั้งล่าสุด (เมื่อ {latestVitalsSource.date}) — แพทย์สามารถพิมพ์แก้ไขได้ทันทีหากมีการวัดใหม่
+            </span>
+          </div>
+        )}
 
         {/* BMI Badge */}
         {bmiValue && bmiClassification && (

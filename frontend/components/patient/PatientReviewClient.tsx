@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   HeartHandshake,
 } from "lucide-react";
+import { maskPatientName } from "@/lib/utils";
 
 interface PatientReviewClientProps {
   patientId: number;
@@ -62,6 +63,7 @@ export function PatientReviewClient({
   const [ratingScore, setRatingScore] = useState<number>(initialReview?.ratingClinicScore ?? 5);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [comment, setComment] = useState<string>(initialReview?.comment ?? "");
+  const [isAnonymous, setIsAnonymous] = useState<boolean>(initialReview?.isAnonymous ?? true);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -89,6 +91,7 @@ export function PatientReviewClient({
       ratingClinicScore: ratingScore,
       comment: comment.trim() || undefined,
       reviewDate: new Date().toISOString(),
+      isAnonymous,
     };
 
     try {
@@ -140,6 +143,7 @@ export function PatientReviewClient({
     if (review) {
       setRatingScore(review.ratingClinicScore);
       setComment(review.comment || "");
+      setIsAnonymous(review.isAnonymous ?? true);
       setIsEditing(false);
       setErrorMessage(null);
     }
@@ -197,9 +201,16 @@ export function PatientReviewClient({
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 <span>รีวิวของคุณที่บันทึกแล้ว</span>
               </Badge>
-              <h2 className="font-display text-xl font-bold text-white pt-1">
-                คุณ {patientFullname}
-              </h2>
+              <div className="flex items-center gap-2 flex-wrap pt-1">
+                <h2 className="font-display text-xl font-bold text-white">
+                  คุณ {review.isAnonymous ? maskPatientName(patientFullname, true) : patientFullname}
+                </h2>
+                {review.isAnonymous && (
+                  <Badge variant="outline" className="bg-white/20 text-white border-white/40 text-[10px]">
+                    🔒 ไม่เปิดเผยตัวตนต่อสาธารณะ
+                  </Badge>
+                )}
+              </div>
               <p className="text-xs text-white/80 flex items-center gap-1.5 font-mono">
                 <Calendar className="w-3.5 h-3.5 opacity-80" />
                 <span>วันที่บันทึก: {formatDateThai(review.reviewDate)}</span>
@@ -360,6 +371,28 @@ export function PatientReviewClient({
                 <p className="text-[11px] text-clinic-ink-soft">
                   * ความคิดเห็นของท่านจะนำไปใช้เพื่อการพัฒนาคุณภาพการให้บริการภายในคลินิก
                 </p>
+              </div>
+
+              {/* Privacy / Anonymous Option */}
+              <div className="p-4 bg-clinic-bg/60 rounded-control border border-clinic-line space-y-2">
+                <label className="flex items-start gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={isAnonymous}
+                    onChange={(e) => setIsAnonymous(e.target.checked)}
+                    disabled={isPending}
+                    className="mt-0.5 w-4 h-4 rounded text-clinic-primary border-clinic-line focus:ring-clinic-primary cursor-pointer accent-clinic-primary"
+                  />
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-bold text-clinic-ink block">
+                      ไม่เปิดเผยตัวตนต่อสาธารณะ (Anonymous Review)
+                    </span>
+                    <p className="text-[11px] text-clinic-ink-soft leading-relaxed">
+                      หากเลือกข้อนี้ ชื่อจริงของท่านจะไม่ถูกแสดงต่อสาธารณะ โดยจะแสดงเป็นตัวอักษรย่อแทน เช่น{" "}
+                      <strong className="text-clinic-primary font-mono">{maskPatientName(patientFullname || "John Smith", true)}</strong>
+                    </p>
+                  </div>
+                </label>
               </div>
 
               {/* Action Buttons */}

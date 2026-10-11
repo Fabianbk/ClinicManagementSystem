@@ -40,6 +40,11 @@ public class ReviewService {
 
         Review review = reviewMapper.toEntity(dto);
         review.setPatient(patient);
+        if (dto.getIsAnonymous() != null) {
+            review.setIsAnonymous(dto.getIsAnonymous());
+        } else if (review.getIsAnonymous() == null) {
+            review.setIsAnonymous(false);
+        }
 
         return reviewMapper.toResponseDTO(reviewRepository.save(review));
     }
@@ -74,6 +79,9 @@ public class ReviewService {
         currentUser.requireSelfOrDoctor(existing.getPatient().getPatientId());
 
         reviewMapper.updateEntityFromDto(dto, existing);
+        if (dto.getIsAnonymous() != null) {
+            existing.setIsAnonymous(dto.getIsAnonymous());
+        }
         return reviewMapper.toResponseDTO(reviewRepository.save(existing));
     }
 

@@ -568,6 +568,7 @@ export interface ReviewRequestDTO {
   ratingClinicScore: number;
   comment?: string;
   reviewDate: string;
+  isAnonymous?: boolean;
 }
 
 export interface ReviewResponseDTO {
@@ -577,6 +578,7 @@ export interface ReviewResponseDTO {
   reviewDate: string;
   patientId: number;
   patientFullname: string;
+  isAnonymous?: boolean;
 }
 
 // ---------- Notify Appointment ----------

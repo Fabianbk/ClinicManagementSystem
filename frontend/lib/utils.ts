@@ -306,4 +306,71 @@ export function formatMaritalStatusThai(status?: string | null): string {
   }
 }
 
+/**
+ * Mask patient name for anonymous reviews (e.g., "John Smith" -> "J**** S****", "นายสมชาย ใจดี" -> "ส**** จ****")
+ * Strips common prefixes before masking.
+ */
+export function maskPatientName(fullname?: string | null, isAnonymous: boolean = false): string {
+  if (!fullname || !fullname.trim()) {
+    return isAnonymous ? "ผู้รับบริการ (ไม่เปิดเผยตัวตน)" : "-";
+  }
+
+  const trimmed = fullname.trim();
+  if (!isAnonymous) {
+    return trimmed;
+  }
+
+  // Common titles to strip (both Thai and English)
+  const prefixes = [
+    /^นางสาว\s*/,
+    /^เด็กหญิง\s*/,
+    /^เด็กชาย\s*/,
+    /^ด\.ญ\.\s*/,
+    /^ด\.ช\.\s*/,
+    /^นายแพทย์\s*/,
+    /^แพทย์หญิง\s*/,
+    /^พท\.ว\.\s*/,
+    /^นพ\.\s*/,
+    /^พญ\.\s*/,
+    /^นาย\s*/,
+    /^นาง\s*/,
+    /^Mr\.\s*/i,
+    /^Mr\s+/i,
+    /^Mrs\.\s*/i,
+    /^Mrs\s+/i,
+    /^Ms\.\s*/i,
+    /^Ms\s+/i,
+    /^Miss\s+/i,
+    /^Dr\.\s*/i,
+    /^Dr\s+/i,
+  ];
+
+  let cleaned = trimmed;
+  for (const p of prefixes) {
+    if (p.test(cleaned)) {
+      cleaned = cleaned.replace(p, "").trim();
+      break;
+    }
+  }
+
+  if (!cleaned) {
+    return "ผ****";
+  }
+
+  // Split into words (e.g. ["John", "Smith"] or ["สมชาย", "ใจดี"])
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+
+  if (parts.length === 0) {
+    return "ผ****";
+  }
+
+  return parts
+    .map((part) => {
+      const firstChar = part.charAt(0);
+      return `${firstChar}****`;
+    })
+    .join(" ");
+}
+
+
 

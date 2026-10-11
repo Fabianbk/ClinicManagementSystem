@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, MessageSquareHeart, User, Calendar, Quote, ArrowRight } from "lucide-react";
-import { formatThaiDate } from "@/lib/utils";
+import { formatThaiDate, maskPatientName } from "@/lib/utils";
 
 interface PublicReviewsSectionProps {
   initialReviews: ReviewResponseDTO[];
@@ -93,7 +93,7 @@ export function PublicReviewsSection({
                     </div>
                     <div>
                       <strong className="block text-xs font-semibold text-clinic-ink">
-                        {review.patientFullname}
+                        {maskPatientName(review.patientFullname, review.isAnonymous)}
                       </strong>
                       <span className="text-[10px] text-clinic-ink-soft flex items-center gap-1 font-mono">
                         <Calendar className="w-2.5 h-2.5 opacity-70" />

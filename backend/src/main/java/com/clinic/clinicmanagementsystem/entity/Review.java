@@ -28,6 +28,9 @@ public class Review {
     @Column(name = "review_date", nullable = false)
     private Date reviewDate;
 
+    @Column(name = "is_anonymous")
+    private Boolean isAnonymous = false;
+
     @OneToOne
     @JoinColumn(name = "patient_id", nullable = false,unique = true)
     private Patient patient;
